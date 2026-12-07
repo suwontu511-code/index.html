@@ -1,0 +1,17 @@
+{
+  "name": "English Idiom & Proverb Game",
+  "short_name": "Idiom Ludo",
+  "description": "Học thành ngữ, tục ngữ tiếng Anh qua trò chơi cờ cá ngựa.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff3e2",
+  "theme_color": "#1e4fb4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

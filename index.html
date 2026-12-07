@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Idiom Ludo Online</title>
+<meta name="theme-color" content="#1e4fb4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Idiom Ludo">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +47,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav a,.nav button{color:#fff;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;background:none;border:0;font-size:16px}
 .nav a:hover,.nav button:hover{background:rgba(255,255,255,.14)}
+.nav .inst{background:var(--orange)}
 .nav [aria-current=page]{background:#fff;color:var(--blue)}
 @media(max-width:700px){.top .sp{display:none}.nav{width:100%;justify-content:space-between}.nav a,.nav button{padding:8px 10px;font-size:15px}}
 </style>
@@ -50,7 +55,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   <svg class="mark" viewBox="0 0 42 42" aria-hidden="true"><rect x="3" y="3" width="36" height="36" rx="10" fill="#fff"/><g fill="#c8283a"><circle cx="13" cy="13" r="4"/><circle cx="29" cy="13" r="4"/><circle cx="13" cy="29" r="4"/><circle cx="29" cy="29" r="4"/><circle cx="21" cy="21" r="4" fill="#1e4fb4"/></g></svg>
   <a href="#" data-go="landing" class="brand"><h1>Idiom Ludo</h1><small>English Idiom &amp; Proverb Game</small></a>
   <span class="sp"></span>
-  <nav class="nav" aria-label="Điều hướng"><a href="#" data-go="landing">Trang chủ</a><a href="#play" data-go="play">Chơi game</a><a href="#review" data-go="review">Ôn tập</a><button type="button" id="bRules">Luật chơi</button></nav>
+  <nav class="nav" aria-label="Điều hướng"><a href="#" data-go="landing">Trang chủ</a><a href="#play" data-go="play">Chơi game</a><a href="#review" data-go="review">Ôn tập</a><button type="button" id="bRules">Luật chơi</button><button type="button" id="bInstall" class="hide inst">Cài app</button></nav>
   <button class="btn hide" id="bHome" type="button">Thoát ván</button>
 </header>
 
@@ -1458,6 +1463,27 @@ $('bRules').onclick = () => {
   $('rClose').onclick = () => { box.dataset.sig = ''; if (S) renderModal(); else $('modal').classList.add('hide'); if (S && !['card', 'grade', 'judge', 'result', 'over'].includes(S.ph)) $('modal').classList.add('hide'); };
 };
 
+/* ---------- installable app (PWA) when hosted on its own website ---------- */
+const OWN_SITE = /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+let installEvt = null;
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+if (OWN_SITE) {
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'apple-touch-icon.png'], ['icon', 'icon-192.png']]) { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (!standalone()) {
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('bInstall').classList.remove('hide'); });
+    if (ios) $('bInstall').classList.remove('hide');
+  }
+  window.addEventListener('appinstalled', () => { $('bInstall').classList.add('hide'); toast('Đã cài Idiom Ludo! Mở app từ màn hình chính nhé.'); });
+  $('bInstall').onclick = async () => {
+    if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('bInstall').classList.add('hide'); return; }
+    const box = $('cardx'); box.dataset.sig = 'rules';
+    box.innerHTML = `<div class="chead" style="background:var(--orange)"><h3>Cài Idiom Ludo</h3><button class="btn" type="button" id="rClose" style="background:rgba(255,255,255,.2)">Đóng</button></div><div class="cbody rules"><h3>Trên iPhone, iPad (Safari)</h3><ul><li>Bấm nút Chia sẻ (hình vuông có mũi tên lên) ở thanh dưới.</li><li>Chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm Thêm.</li></ul><h3>Trên Android, máy tính (Chrome, Edge)</h3><ul><li>Bấm nút ba chấm ⋮ của trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.</li></ul><p class="note">Sau khi cài, app mở toàn màn hình, có biểu tượng riêng và chơi trên 1 máy được cả khi không có mạng. Chơi online vẫn cần có mạng.</p></div>`;
+    $('modal').classList.remove('hide');
+    $('rClose').onclick = () => { box.dataset.sig = ''; $('modal').classList.add('hide'); if (S) renderModal(); };
+  };
+}
 /* ---------- boot ---------- */
 renderSeats(); renderSegs(); checkResume(); showAi(); renderChat();
 $('oName').value = ls.get('iqname', '');
