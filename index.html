@@ -1473,13 +1473,13 @@ if (OWN_SITE) {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (!standalone()) {
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('bInstall').classList.remove('hide'); });
-    if (ios) $('bInstall').classList.remove('hide');
+    $('bInstall').classList.remove('hide');
   }
   window.addEventListener('appinstalled', () => { $('bInstall').classList.add('hide'); toast('Đã cài Idiom Ludo! Mở app từ màn hình chính nhé.'); });
   $('bInstall').onclick = async () => {
     if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('bInstall').classList.add('hide'); return; }
     const box = $('cardx'); box.dataset.sig = 'rules';
-    box.innerHTML = `<div class="chead" style="background:var(--orange)"><h3>Cài Idiom Ludo</h3><button class="btn" type="button" id="rClose" style="background:rgba(255,255,255,.2)">Đóng</button></div><div class="cbody rules"><h3>Trên iPhone, iPad (Safari)</h3><ul><li>Bấm nút Chia sẻ (hình vuông có mũi tên lên) ở thanh dưới.</li><li>Chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm Thêm.</li></ul><h3>Trên Android, máy tính (Chrome, Edge)</h3><ul><li>Bấm nút ba chấm ⋮ của trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.</li></ul><p class="note">Sau khi cài, app mở toàn màn hình, có biểu tượng riêng và chơi trên 1 máy được cả khi không có mạng. Chơi online vẫn cần có mạng.</p></div>`;
+    box.innerHTML = `<div class="chead" style="background:var(--orange)"><h3>Cài Idiom Ludo</h3><button class="btn" type="button" id="rClose" style="background:rgba(255,255,255,.2)">Đóng</button></div><div class="cbody rules"><h3>Trên iPhone, iPad (Safari)</h3><ul><li>Bấm nút Chia sẻ (hình vuông có mũi tên lên) ở thanh dưới.</li><li>Chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm Thêm.</li></ul><h3>Trên máy Mac (Safari)</h3><ul><li>Trên thanh menu, chọn Tệp (File) › Thêm vào Dock (Add to Dock), rồi bấm Thêm. Cần macOS Sonoma trở lên.</li></ul><h3>Trên Android, máy tính (Chrome, Edge)</h3><ul><li>Bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc nút ba chấm ⋮ › “Cài đặt ứng dụng” / “Thêm vào màn hình chính”.</li></ul><p class="note">Sau khi cài, app mở toàn màn hình, có biểu tượng riêng và chơi trên 1 máy được cả khi không có mạng. Chơi online vẫn cần có mạng.</p></div>`;
     $('modal').classList.remove('hide');
     $('rClose').onclick = () => { box.dataset.sig = ''; $('modal').classList.add('hide'); if (S) renderModal(); };
   };
